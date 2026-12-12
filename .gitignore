@@ -1,0 +1,16 @@
+# Tenant-specific packages: never commit
+*OnboardingPackage*.zip
+*OffboardingPackage*.zip
+WindowsDefenderATP*.cmd
+
+# Private captures, exports and unredacted screenshots
+data/private/
+results/private/
+screenshots/raw/
+*.csv
+*.json.private
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/

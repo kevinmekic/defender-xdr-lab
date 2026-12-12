@@ -1,0 +1,9 @@
+// 03 - Attack surface reduction events (audit and block).
+// ActionType names come from the ASR rules reference, e.g.
+// AsrLsassCredentialTheftAudited, AsrObfuscatedScriptAudited.
+DeviceEvents
+| where Timestamp > ago(7d)
+| where ActionType startswith "Asr"
+| project Timestamp, DeviceName, ActionType, FileName, FolderPath, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine, AdditionalFields
+| order by Timestamp asc

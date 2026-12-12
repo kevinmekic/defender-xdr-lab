@@ -1,0 +1,12 @@
+# Project status
+
+| Date | Step | State |
+| --- | --- | --- |
+| 2026-12-12 | Plan, runbook, KQL queries and scripts drafted | done, not executed |
+| | Plan with expected outcomes committed (hash) | pending |
+| | Trial tenant and E5 license | pending |
+| | VM onboarding, DT-01 detection test | pending |
+| | Schema check, ASR audit mode | pending |
+| | AT-01 to AT-05 | pending |
+| | BF-01 SMB sequence and KQL port | pending |
+| | Results and write-up | pending |

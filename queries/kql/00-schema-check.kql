@@ -1,0 +1,8 @@
+// 00 - Schema check. Run first.
+// Confirms which ActionType and LogonType values this tenant actually emits
+// before any detection logic depends on string literals.
+DeviceLogonEvents
+| where Timestamp > ago(7d)
+| summarize Events = count(), FirstSeen = min(Timestamp), LastSeen = max(Timestamp)
+    by DeviceName, ActionType, LogonType
+| order by DeviceName asc, Events desc

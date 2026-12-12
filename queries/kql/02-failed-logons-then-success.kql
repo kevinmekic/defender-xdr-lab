@@ -1,0 +1,36 @@
+// 02 - Repeated failed logons followed by a successful logon.
+// Port of soc-detection-lab rule "repeated-failed-logons-then-success" v1.0.
+//
+// For each successful logon at t, count failed logons with the same
+// domain, user, source IP, device and logon type in [t - 300 s, t).
+// An earlier success does not reset the window; each qualifying success
+// produces its own row.
+//
+// Threshold and window are didactic lab settings, not recommendations.
+// The ActionType and LogonType literals below must be confirmed with
+// 00-schema-check.kql before this query is used for BF-01.
+// Not ported: the RecordID tie-break for equal timestamps (see docs/limitations.md).
+let lookback = 7d;
+let window = 300s;
+let threshold = 5;
+let logonTypes = dynamic(["Network", "RemoteInteractive"]);
+let base = DeviceLogonEvents
+    | where Timestamp > ago(lookback)
+    | where LogonType in (logonTypes)
+    | extend Domain = tolower(AccountDomain), User = tolower(AccountName)
+    | project Timestamp, ReportId, DeviceId, DeviceName, ActionType, LogonType, Domain, User, RemoteIP, FailureReason;
+let failures = base
+    | where ActionType == "LogonFailed"
+    | project FailTime = Timestamp, FailReportId = ReportId, DeviceId, Domain, User, RemoteIP, LogonType, FailureReason;
+base
+| where ActionType == "LogonSuccess"
+| project SuccessTime = Timestamp, SuccessReportId = ReportId, DeviceId, DeviceName, Domain, User, RemoteIP, LogonType
+| join kind=inner failures on DeviceId, Domain, User, RemoteIP, LogonType
+| where FailTime >= SuccessTime - window and FailTime < SuccessTime
+| summarize FailedAttempts = count(),
+            FirstFailure = min(FailTime),
+            FailureReportIds = make_list(FailReportId),
+            FailureReasons = make_set(FailureReason)
+    by SuccessTime, SuccessReportId, DeviceId, DeviceName, Domain, User, RemoteIP, LogonType
+| where FailedAttempts >= threshold
+| order by SuccessTime asc

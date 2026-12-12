@@ -1,0 +1,8 @@
+// 06 - AT-03, T1547.001: values written under Run / RunOnce keys.
+DeviceRegistryEvents
+| where Timestamp > ago(7d)
+| where ActionType == "RegistryValueSet"
+| where RegistryKey contains @"\CurrentVersion\Run"
+| project Timestamp, DeviceName, RegistryKey, RegistryValueName, RegistryValueData,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp asc

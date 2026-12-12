@@ -1,0 +1,10 @@
+// 07 - Alerts with their evidence entities, for every test window.
+AlertInfo
+| where Timestamp > ago(7d)
+| join kind=inner (
+    AlertEvidence
+    | where Timestamp > ago(7d)
+  ) on AlertId
+| project Timestamp, AlertId, Title, Severity, Category, AttackTechniques, DetectionSource,
+          EntityType, EvidenceRole, FileName, ProcessCommandLine, AccountName, DeviceName
+| order by Timestamp asc

@@ -1,0 +1,17 @@
+// 05 - AT-02, T1053.005: scheduled task creation.
+// Two views: the dedicated event and the schtasks.exe process.
+union
+(
+    DeviceEvents
+    | where Timestamp > ago(7d)
+    | where ActionType == "ScheduledTaskCreated"
+    | extend Source = "DeviceEvents", Detail = tostring(parse_json(AdditionalFields).TaskName)
+),
+(
+    DeviceProcessEvents
+    | where Timestamp > ago(7d)
+    | where FileName =~ "schtasks.exe"
+    | extend Source = "DeviceProcessEvents", Detail = ProcessCommandLine
+)
+| project Timestamp, Source, DeviceName, Detail, InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp asc

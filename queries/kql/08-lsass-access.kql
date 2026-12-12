@@ -1,0 +1,7 @@
+// 08 - AT-04, T1003.001: process activity aimed at LSASS memory.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where ProcessCommandLine has_any ("comsvcs", "MiniDump", "lsass")
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp asc

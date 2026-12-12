@@ -1,0 +1,5 @@
+// 01 - Latest known state of each onboarded device.
+DeviceInfo
+| where Timestamp > ago(1d)
+| summarize arg_max(Timestamp, *) by DeviceId
+| project Timestamp, DeviceName, OSPlatform, OSVersion, OnboardingStatus, SensorHealthState

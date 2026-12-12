@@ -1,0 +1,42 @@
+# Test plan and expected outcomes
+
+**Rule:** this file is completed and committed **before** a test runs. The commit hash and time of the version used are recorded in [project status](../docs/project-status.md). Observed results are written only to the results section further down and never change the expectation column.
+
+**State:** DRAFT. Expectations below are proposals and must be reviewed, changed where needed and committed before execution. Atomic Red Team test numbers are chosen with `Invoke-AtomicTest <Technique> -ShowDetailsBrief` and entered here before the run.
+
+## Environment
+
+| Item | Value |
+| --- | --- |
+| Tenant | Microsoft 365 E5 trial, created for this lab only |
+| Device | Owned, disposable Windows 11 Pro VM (VMware Fusion), NAT network |
+| Onboarding | Local script, standard connectivity |
+| Defender AV | Active mode, real-time protection on, no exclusions |
+| ASR rules | Audit mode only (see `scripts/windows/Set-LabAsrAuditMode.ps1`) |
+| Observation window | At least 30 minutes after each test before the result is recorded |
+
+## Tests
+
+| ID | Technique | Procedure | ART test no. | Expected telemetry | Expected alert or block |
+| --- | --- | --- | --- | --- | --- |
+| DT-01 | – | Official MDE detection test command | – | Process events for `powershell.exe` | Alert in the portal within about 10 minutes (Microsoft documentation) |
+| BF-01 | T1110 (pattern only) | Five SMB logons with a wrong password from the Mac, then one with the correct password | – | 5 × `LogonFailed`, 1 × `LogonSuccess`, `LogonType` Network | `02-failed-logons-then-success.kql` returns exactly one row with 5 failures. No Defender alert expected for this volume |
+| AT-01 | T1059.001 PowerShell | Encoded or obfuscated PowerShell command | tbd | `DeviceProcessEvents` with the command line | Unknown; record what happens |
+| AT-02 | T1053.005 Scheduled Task | Create a scheduled task | tbd | `DeviceEvents` `ScheduledTaskCreated` | Unknown; record what happens |
+| AT-03 | T1547.001 Run key | Write a value under `...\CurrentVersion\Run` | tbd | `DeviceRegistryEvents` `RegistryValueSet` | Unknown; record what happens |
+| AT-04 | T1003.001 LSASS memory | Dump LSASS with a built-in tool | tbd | Process events; ASR LSASS audit event possible | Alert or prevention expected |
+| AT-05 | T1087.001 Local account discovery | Enumerate local accounts | tbd | `DeviceProcessEvents` | No alert expected; telemetry only |
+
+## Results
+
+Filled in after execution. One line per test: time window (UTC), alert titles and IDs (redacted), ASR events, query used, screenshot reference, deviation from expectation and its explanation.
+
+| ID | Executed (UTC) | Observed telemetry | Observed alert / block | Matches expectation |
+| --- | --- | --- | --- | --- |
+| DT-01 | | | | |
+| BF-01 | | | | |
+| AT-01 | | | | |
+| AT-02 | | | | |
+| AT-03 | | | | |
+| AT-04 | | | | |
+| AT-05 | | | | |
