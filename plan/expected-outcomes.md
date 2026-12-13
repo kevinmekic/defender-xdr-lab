@@ -2,7 +2,7 @@
 
 **Rule:** this file is completed and committed **before** a test runs. The commit hash and time of the version used are recorded in [project status](../docs/project-status.md). Observed results are written only to the results section further down and never change the expectation column.
 
-**State:** DRAFT. Expectations below are proposals and must be reviewed, changed where needed and committed before execution. Atomic Red Team test numbers are chosen with `Invoke-AtomicTest <Technique> -ShowDetailsBrief` and entered here before the run.
+**State:** expectations confirmed by the owner on 2026-12-13, before any test ran. Expectations are hypotheses and are not edited after a run. Atomic Red Team test numbers are chosen in the VM with `Invoke-AtomicTest <Technique> -ShowDetailsBrief` and committed here before each run. If a candidate test does not exist under the listed name, the substitute and the reason are committed before the run.
 
 ## Environment
 
@@ -24,13 +24,13 @@
 
 | ID | Technique | Procedure | ART test no. | Expected telemetry | Expected alert or block |
 | --- | --- | --- | --- | --- | --- |
-| DT-01 | – | Official MDE detection test command | – | Process events for `powershell.exe` | Alert in the portal within about 10 minutes (Microsoft documentation) |
+| DT-01 | – | Official MDE detection test command | – | `cmd.exe` starting `powershell.exe` in `DeviceProcessEvents` | Alert in the portal within about 10 minutes (Microsoft documentation) |
 | BF-01 | T1110 (pattern only) | Pre-check: one wrong-password attempt produces exactly one 4625 in the VM; then at least 10 min pause. Run: five SMB logons (`net use` to IPC$) with a wrong password from the Windows host, then one with the correct password | – | 5 × `LogonFailed`, 1 × `LogonSuccess`, `LogonType` Network, `RemoteIP` = host VMnet8 address | `02-failed-logons-then-success.kql` returns exactly one row with 5 failures. No Defender alert expected for this volume |
-| AT-01 | T1059.001 PowerShell | Encoded or obfuscated PowerShell command | tbd | `DeviceProcessEvents` with the command line | Unknown; record what happens |
-| AT-02 | T1053.005 Scheduled Task | Create a scheduled task | tbd | `DeviceEvents` `ScheduledTaskCreated` | Unknown; record what happens |
-| AT-03 | T1547.001 Run key | Write a value under `...\CurrentVersion\Run` | tbd | `DeviceRegistryEvents` `RegistryValueSet` | Unknown; record what happens |
-| AT-04 | T1003.001 LSASS memory | Dump LSASS with a built-in tool | tbd | Process events; ASR LSASS audit event possible | Alert or prevention expected |
-| AT-05 | T1087.001 Local account discovery | Enumerate local accounts | tbd | `DeviceProcessEvents` | No alert expected; telemetry only |
+| AT-01 | T1059.001 PowerShell | Encoded PowerShell command without download (candidate: "PowerShell Command Execution") | tbd | `DeviceProcessEvents` with the command line | Hypothesis: no alert (benign payload). ASR audit event for obfuscated scripts possible |
+| AT-02 | T1053.005 Scheduled Task | Create a scheduled task with schtasks.exe (candidate: "Scheduled task Local") | tbd | `DeviceEvents` `ScheduledTaskCreated` and `schtasks.exe` in `DeviceProcessEvents` | Hypothesis: no alert |
+| AT-03 | T1547.001 Run key | Write a value under `...\CurrentVersion\Run` (candidate: "Reg Key Run") | tbd | `DeviceRegistryEvents` `RegistryValueSet` | Hypothesis: no alert |
+| AT-04 | T1003.001 LSASS memory | Dump LSASS with comsvcs.dll MiniDump (candidate: "Dump LSASS.exe Memory using comsvcs.dll") | tbd | `rundll32.exe` with `comsvcs` / `MiniDump` in `DeviceProcessEvents`; ASR audit event `AsrLsassCredentialTheftAudited` possible | Hypothesis: block and/or alert. If LSA protection is active, the dump fails regardless of Defender; state taken from `Get-LabDefenderState.ps1` before the run |
+| AT-05 | T1087.001 Local account discovery | Enumerate local accounts (candidate: "Enumerate all accounts (Local)") | tbd | `DeviceProcessEvents` | Hypothesis: no alert; telemetry only |
 
 ## Results
 
