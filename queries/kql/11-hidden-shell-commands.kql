@@ -1,0 +1,11 @@
+// 11 - Commands typed into the hidden PowerShell left over from DT-01 run 1.
+// Added after the Atomic Red Team tests to document that they ran from this shell.
+DeviceEvents
+| where Timestamp > datetime(2026-12-13T21:00:00Z)
+| where DeviceName startswith "lab-mde01"
+| where ActionType == "PowerShellCommand"
+| where InitiatingProcessCommandLine has "silentlycontinue"
+| extend Command = tostring(parse_json(AdditionalFields).Command)
+| where Command !in ("prompt", "PSConsoleHostReadLine")
+| project Timestamp, Command
+| order by Timestamp asc

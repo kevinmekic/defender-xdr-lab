@@ -1,0 +1,12 @@
+// 12 - All alerts of the test evening with their process, file and registry evidence.
+// Added after the Atomic Red Team tests for attribution.
+AlertInfo
+| where Timestamp > datetime(2026-12-13T21:40:00Z)
+| join kind=leftouter (
+    AlertEvidence
+    | where Timestamp > datetime(2026-12-13T21:40:00Z)
+    | where EntityType in ("Process", "File", "RegistryValue")
+    | summarize Evidence = make_set(coalesce(ProcessCommandLine, FileName, RegistryValueName), 10) by AlertId
+  ) on AlertId
+| project Timestamp, Title, Severity, Category, DetectionSource, AttackTechniques, Evidence
+| order by Timestamp asc
