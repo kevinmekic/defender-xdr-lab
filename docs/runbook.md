@@ -72,13 +72,14 @@ Same detection rule as in soc-detection-lab; the SMB client is now the Windows h
    `Get-NetFirewallRule -Name 'Lab-SMB-Allow-Host' | Get-NetFirewallAddressFilter`
    The password exists only in the VM and is never committed. No other sharing is enabled.
 2. Record `net accounts` (lockout threshold, window, duration) and `auditpol /get /subcategory:"Logon"` privately.
-3. Pre-check from the host: `net use` must show no connection to the VM. Run one attempt with a wrong password:
-   `net use \\<VM IP>\IPC$ /user:<VM name>\lab-auth01 <wrong password>`
+3. Pre-check from the host, in cmd.exe (not PowerShell, so no password lands in PSReadLine history): `net use` must show no connection to the VM. Run one attempt with a wrong password:
+   `net use \\<VM IP>\IPC$ /user:<VM name>\lab-auth01 *`
+   Enter the password at the prompt.
    In the VM confirm that exactly one new event 4625 was written:
    `(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue).Count`
    If the count is not 1, stop and adjust the procedure before BF-01.
 4. Wait at least 10 minutes. This resets the lockout counter (Windows 11 default: 10 failures within 10 minutes) and keeps the pre-check outside the 300-second window.
-5. From the host: five attempts with a wrong password, then one with the correct password. After each attempt run `net use \\<VM IP>\IPC$ /delete` if a connection exists. Note UTC start and end time.
+5. From the host in cmd.exe: five attempts with a wrong password, then one with the correct password, each as `net use \\<VM IP>\IPC$ /user:<VM name>\lab-auth01 *` with the password typed at the prompt. After each attempt run `net use \\<VM IP>\IPC$ /delete` if a connection exists. Note UTC start and end time.
 6. Wait 30 minutes, run `02-failed-logons-then-success.kql` and compare with the expectation.
 7. Afterwards remove the firewall rule and disable the test user.
 
