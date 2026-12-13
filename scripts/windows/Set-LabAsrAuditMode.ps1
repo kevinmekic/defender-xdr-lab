@@ -31,13 +31,13 @@ param(
     # Read back. Action 2 = audit mode.
     $pref = Get-MpPreference
     $count = [math]::Min($pref.AttackSurfaceReductionRules_Ids.Count, $pref.AttackSurfaceReductionRules_Actions.Count)
-    $configured = 0..($count - 1) | ForEach-Object {
+    $configured = @(0..($count - 1) | ForEach-Object {
         [pscustomobject]@{
             Id     = [string]$pref.AttackSurfaceReductionRules_Ids[$_]
             Action = [int]$pref.AttackSurfaceReductionRules_Actions[$_]
             Name   = $rules[[string]$pref.AttackSurfaceReductionRules_Ids[$_]]
         }
-    }
+    })
     $configured | Format-Table -AutoSize
 
     $missing = @($rules.Keys | Where-Object { $id = $_; -not ($configured | Where-Object { $_.Id -eq $id -and $_.Action -eq 2 }) })
