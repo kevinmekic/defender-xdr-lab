@@ -8,7 +8,7 @@
 | 2026-12-13 | Plan environment corrected to the installed edition before any test, expectations unchanged (`bdd2e90`) | done |
 | 2026-12-13 | Trial tenant and E5 license (E5 EEA trial on an E3 EEA trial tenant, renewal off) | done |
 | 2026-12-13 | VM onboarded; DT-01: alert in run 2, run 1 invalid (see plan) | done |
-| 2026-12-13 | Device health (01) done; schema check (00) no logon events yet; ASR audit mode pending | in progress |
-| | AT-01 to AT-05 | pending |
+| 2026-12-13 | Device health (01) done; schema check (00): LogonSuccess confirmed, LogonFailed/Network pending; ASR audit mode set | done |
+| 2026-12-13 | Atomic Red Team installed without payloads; test numbers fixed (`426fb74`) | in progress |
 | | BF-01 SMB sequence and KQL port | pending |
 | | Results and write-up | pending |
