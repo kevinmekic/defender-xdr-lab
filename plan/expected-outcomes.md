@@ -14,7 +14,7 @@
 | SMB client for BF-01 | The Windows host via its VMnet8 adapter |
 | Account lockout | Windows default, recorded with `net accounts` before BF-01 |
 | LSA protection, VBS / Credential Guard | Recorded by `Get-LabDefenderState.ps1` before AT-04 |
-| Atomic Red Team | Test definitions installed with `-noPayloads`; no Defender exclusions |
+| Atomic Red Team | Test definitions installed with `-noPayloads`; no Defender exclusions; atomics from the master branch, downloaded 2026-12-13 21:45-21:49Z |
 | Onboarding | Local script, standard connectivity |
 | Defender AV | Active mode, real-time protection on, no exclusions |
 | ASR rules | Audit mode only (see `scripts/windows/Set-LabAsrAuditMode.ps1`) |
@@ -26,11 +26,11 @@
 | --- | --- | --- | --- | --- | --- |
 | DT-01 | – | Official MDE detection test command | – | `cmd.exe` starting `powershell.exe` in `DeviceProcessEvents` | Alert in the portal within about 10 minutes (Microsoft documentation) |
 | BF-01 | T1110 (pattern only) | Pre-check: one wrong-password attempt produces exactly one 4625 in the VM; then at least 10 min pause. Run: five SMB logons (`net use` to IPC$) with a wrong password from the Windows host, then one with the correct password | – | 5 × `LogonFailed`, 1 × `LogonSuccess`, `LogonType` Network, `RemoteIP` = host VMnet8 address | `02-failed-logons-then-success.kql` returns exactly one row with 5 failures. No Defender alert expected for this volume |
-| AT-01 | T1059.001 PowerShell | Encoded PowerShell command without download (candidate: "PowerShell Command Execution") | tbd | `DeviceProcessEvents` with the command line | Hypothesis: no alert (benign payload). ASR audit event for obfuscated scripts possible |
-| AT-02 | T1053.005 Scheduled Task | Create a scheduled task with schtasks.exe (candidate: "Scheduled task Local") | tbd | `DeviceEvents` `ScheduledTaskCreated` and `schtasks.exe` in `DeviceProcessEvents` | Hypothesis: no alert |
-| AT-03 | T1547.001 Run key | Write a value under `...\CurrentVersion\Run` (candidate: "Reg Key Run") | tbd | `DeviceRegistryEvents` `RegistryValueSet` | Hypothesis: no alert |
-| AT-04 | T1003.001 LSASS memory | Dump LSASS with comsvcs.dll MiniDump (candidate: "Dump LSASS.exe Memory using comsvcs.dll") | tbd | `rundll32.exe` with `comsvcs` / `MiniDump` in `DeviceProcessEvents`; ASR audit event `AsrLsassCredentialTheftAudited` possible | Hypothesis: block and/or alert. If LSA protection is active, the dump fails regardless of Defender; state taken from `Get-LabDefenderState.ps1` before the run |
-| AT-05 | T1087.001 Local account discovery | Enumerate local accounts (candidate: "Enumerate all accounts (Local)") | tbd | `DeviceProcessEvents` | Hypothesis: no alert; telemetry only |
+| AT-01 | T1059.001 PowerShell | Encoded PowerShell command without download (candidate: "PowerShell Command Execution") | 17 | `DeviceProcessEvents` with the command line | Hypothesis: no alert (benign payload). ASR audit event for obfuscated scripts possible |
+| AT-02 | T1053.005 Scheduled Task | Create a scheduled task with schtasks.exe (candidate: "Scheduled task Local") | 2 | `DeviceEvents` `ScheduledTaskCreated` and `schtasks.exe` in `DeviceProcessEvents` | Hypothesis: no alert |
+| AT-03 | T1547.001 Run key | Write a value under `...\CurrentVersion\Run` (candidate: "Reg Key Run") | 1 | `DeviceRegistryEvents` `RegistryValueSet` | Hypothesis: no alert |
+| AT-04 | T1003.001 LSASS memory | Dump LSASS with comsvcs.dll MiniDump (candidate: "Dump LSASS.exe Memory using comsvcs.dll") | 2 | `rundll32.exe` with `comsvcs` / `MiniDump` in `DeviceProcessEvents`; ASR audit event `AsrLsassCredentialTheftAudited` possible | Hypothesis: block and/or alert. If LSA protection is active, the dump fails regardless of Defender; state taken from `Get-LabDefenderState.ps1` before the run |
+| AT-05 | T1087.001 Local account discovery | Enumerate local accounts (test 8, current name "Enumerate all accounts on Windows (Local)"; listed in the plan as "Enumerate all accounts (Local)") | 8 | `DeviceProcessEvents` | Hypothesis: no alert; telemetry only |
 
 ## Results
 
