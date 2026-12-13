@@ -7,8 +7,8 @@
 | 2026-12-13 | Plan with expected outcomes committed (`971c698`) | done |
 | 2026-12-13 | Plan environment corrected to the installed edition before any test, expectations unchanged (`bdd2e90`) | done |
 | 2026-12-13 | Trial tenant and E5 license (E5 EEA trial on an E3 EEA trial tenant, renewal off) | done |
-| | VM onboarding, DT-01 detection test | pending |
-| | Schema check, ASR audit mode | pending |
+| 2026-12-13 | VM onboarded; DT-01: alert in run 2, run 1 invalid (see plan) | done |
+| 2026-12-13 | Device health (01) done; schema check (00) no logon events yet; ASR audit mode pending | in progress |
 | | AT-01 to AT-05 | pending |
 | | BF-01 SMB sequence and KQL port | pending |
 | | Results and write-up | pending |

@@ -41,12 +41,12 @@ VM build on the Windows host with VMware Workstation Pro:
 10. Portal: **Settings → Endpoints → Onboarding**, select the Windows 10/11 group (not the generic "Windows" entry), deployment method **Local script (for up to 10 devices)**, download `GatewayWindowsDefenderATPOnboardingPackage.zip`. Copy it into the VM only.
 11. In the VM, extract it and run `WindowsDefenderATPLocalOnboardingScript.cmd` from an elevated Command Prompt. Press a key when asked.
 12. Check the device in **Assets → Devices**: onboarded, sensor health active. This typically takes several minutes.
-13. Run `Get-LabDefenderState.ps1` again with `-OutFile .\state-after.json` and keep the output privately.
-14. **DT-01:** run Microsoft's documented detection test command, copied unchanged from the *Run a detection test* page, from an elevated Command Prompt in the VM. Note UTC start time. An alert should appear within about 10 minutes.
+13. Run `Get-LabDefenderState.ps1` again with `-OutFile .\state-after.json` and keep the output privately. Compare `IsTamperProtected` with the baseline; after onboarding it follows the tenant setting.
+14. **DT-01:** run Microsoft's documented detection test command, copied unchanged from the *Run a detection test* page, from an elevated Command Prompt in the VM. Note UTC start time. An alert should appear within about 10 minutes. Run it in cmd.exe, not in PowerShell: PowerShell expands `$...` and splits the line at `;` before the child process starts.
 
 ## Phase 3: baseline queries (20 min)
 
-1. Run `queries/kql/00-schema-check.kql`. Confirm the actual `ActionType` and `LogonType` values. If they differ from the literals in `02-failed-logons-then-success.kql`, fix the query **before** BF-01 and note the change.
+1. Run `queries/kql/00-schema-check.kql`. Confirm the actual `ActionType` and `LogonType` values. If they differ from the literals in `02-failed-logons-then-success.kql`, fix the query **before** BF-01 and note the change. If it returns no rows, lock and unlock the VM once (Win+L), wait about 15 minutes and run it again.
 2. Run `01-device-health.kql`.
 
 ## Phase 4: ASR audit mode and Atomic Red Team (2–3 h)
