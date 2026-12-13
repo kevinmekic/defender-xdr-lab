@@ -11,3 +11,4 @@
 - **Host as SMB client.** BF-01 uses the Windows host as the SMB client over VMnet8. The source address is the host's virtual adapter, not a remote machine on another network.
 - **Test definitions without payloads.** Atomic Red Team is installed with `-noPayloads`; tests that need payloads download them only via `-GetPrereqs`, and Defender may block that. Such blocks are results.
 - **File transfer.** Files reach the VM through a read-only shared folder that is enabled only while copying and disabled before the Atomic Red Team tests.
+- **Shared hidden parent shell.** All Atomic Red Team tests ran from the hidden PowerShell left over from the failed first detection test run. Defender saw every test in that context, so the alerts are not independent per test and the "no alert" hypotheses were not tested in isolation.

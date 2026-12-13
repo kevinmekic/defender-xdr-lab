@@ -51,15 +51,16 @@ VM build on the Windows host with VMware Workstation Pro:
 
 ## Phase 4: ASR audit mode and Atomic Red Team (2–3 h)
 
-1. In the VM, elevated PowerShell: run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Set-LabAsrAuditMode.ps1 -ExpectedComputerName <VM name>`. It adds four ASR rules in audit mode and reads all configured rules back.
-2. Install the framework and the test definitions without payloads (no Defender exclusions):
+1. Open a fresh elevated Windows PowerShell for the tests and check it with `(Get-CimInstance Win32_Process -Filter "ProcessId=$PID").CommandLine`; the output must be the plain PowerShell path. Never reuse a window in which a test or detection command ran.
+2. In the VM, elevated PowerShell: run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Set-LabAsrAuditMode.ps1 -ExpectedComputerName <VM name>`. It adds four ASR rules in audit mode and reads all configured rules back.
+3. Install the framework and the test definitions without payloads (no Defender exclusions):
    `IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicredteam.ps1' -UseBasicParsing); Install-AtomicRedTeam -getAtomics -noPayloads`
    Any Defender reaction during installation is recorded with its time window as a setup observation and is not attributed to a test.
-3. For each technique: `Invoke-AtomicTest <Technique> -ShowDetailsBrief`, choose one test, enter its number in the plan and commit.
-4. Per test: `Invoke-AtomicTest <Technique> -TestNumbers <n> -GetPrereqs`, then `-CheckPrereqs`, then run `Invoke-AtomicTest <Technique> -TestNumbers <n>`. Note the UTC start and end time.
-5. Wait at least 30 minutes. Run the matching KQL query and `07-alerts-and-evidence.kql`. Take redacted screenshots of alert, incident and process tree.
-6. Clean up: `Invoke-AtomicTest <Technique> -TestNumbers <n> -Cleanup`.
-7. Record the result in the plan. Deviations are explained, not removed.
+4. For each technique: `Invoke-AtomicTest <Technique> -ShowDetailsBrief`, choose one test, enter its number in the plan and commit.
+5. Per test: `Invoke-AtomicTest <Technique> -TestNumbers <n> -GetPrereqs`, then `-CheckPrereqs`, then run `Invoke-AtomicTest <Technique> -TestNumbers <n>`. Note the UTC start and end time.
+6. Wait at least 30 minutes. Run the matching KQL query and `07-alerts-and-evidence.kql`. Take redacted screenshots of alert, incident and process tree.
+7. Clean up: `Invoke-AtomicTest <Technique> -TestNumbers <n> -Cleanup`.
+8. Record the result in the plan. Deviations are explained, not removed.
 
 ## Phase 5: SMB failed logons (BF-01, 60 min)
 
