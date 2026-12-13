@@ -38,10 +38,18 @@ Filled in after execution. One line per test: time window (UTC), alert titles an
 
 | ID | Executed (UTC) | Observed telemetry | Observed alert / block | Matches expectation |
 | --- | --- | --- | --- | --- |
-| DT-01 | | | | |
+| DT-01 | Run 1: 2026-12-13 21:07:41Z (invalid, see notes). Run 2: 2026-12-13 21:18:26Z | Run 1: started from PowerShell instead of cmd.exe; the calling shell expanded `$ErrorActionPreference` and split the line at `;`, so the child `powershell.exe` received only `-NoExit -ExecutionPolicy Bypass -WindowStyle Hidden Continue = silentlycontinue`; no event contains the test string. Run 2: `cmd.exe` (PID 1840) started `powershell.exe` (PID 9288) with the full test command (`DeviceProcessEvents` ProcessCreated), followed by `DeviceEvents` ProcessPrimaryTokenModified and PowerShellCommand. Query: `09-detection-test-evidence.kql` | Run 1: none. Run 2: "[Test Alert] Suspicious Powershell commandline", severity Informational, category Execution, T1059.001, detection source EDR (Behavior); first activity 21:18:26Z, generated 21:21:20Z (about 3 minutes); grouped into incident 1 | Run 2: yes. Run 1: not a valid execution of the procedure |
 | BF-01 | | | | |
 | AT-01 | | | | |
 | AT-02 | | | | |
 | AT-03 | | | | |
 | AT-04 | | | | |
 | AT-05 | | | | |
+
+## Observations
+
+- Onboarding (local script, standard connectivity) reported success; the device was listed in the portal with last update 16:42Z; `Get-LabDefenderState.ps1` at 16:44:05Z showed Sense Running and OnboardingState 1. Device health query `01-device-health.kql`: Onboarded, Active.
+- Tamper protection: `IsTamperProtected` was True before onboarding and False at 16:44:05Z after onboarding. The tenant setting was already On; the owner switched it off and on and saved it at about 16:51Z. At 21:18Z the VM reported True with source ATP.
+- The portal showed "First device detection test: completed" before run 2 (checked at about 21:17Z), although no run 1 event contains the test string. The cause was not determined.
+- The detection test command on the portal onboarding page uses `C:\\test-WDATP-test`, the Microsoft Learn page uses `C:\\test-MDATP-test`. Run 2 used the Learn page version, as the runbook specifies.
+- `00-schema-check.kql` returned no rows at about 21:30Z: no `DeviceLogonEvents` since onboarding yet. ActionType and LogonType literals are not yet confirmed.
