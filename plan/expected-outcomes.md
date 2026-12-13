@@ -8,7 +8,7 @@
 
 | Item | Value |
 | --- | --- |
-| Tenant | Microsoft 365 E5 trial, created for this lab only |
+| Tenant | Microsoft 365 E5 EEA (no Teams) trial, added to a Microsoft 365 E3 EEA (no Teams) trial tenant created for this lab only; automatic renewal turned off |
 | Device | Owned, disposable Windows 11 Pro VM (version 26H2, OS build 26300.10253) on VMware Workstation Pro (Windows host); local account only, not Entra-joined |
 | Network | NAT (VMnet8); not bridged into the home network |
 | SMB client for BF-01 | The Windows host via its VMnet8 adapter |
