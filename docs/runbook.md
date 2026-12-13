@@ -4,7 +4,7 @@ Order of work for one lab run. Times are rough estimates. Steps marked **(user)*
 
 ## Safety rules
 
-- Only the owned, disposable test VM is onboarded and used for tests. Never the main Windows PC or the Mac.
+- Only the owned, disposable test VM is onboarded and used for tests. Never the Windows host PC.
 - No Defender exclusions. If Defender quarantines an Atomic Red Team payload, that is a result and is recorded, not worked around.
 - The onboarding package, offboarding package, tenant ID, device IDs, user principal names and raw exports never go into Git (`.gitignore` covers the usual paths). Screenshots are redacted before they are committed.
 - Expected outcomes in `plan/expected-outcomes.md` are committed before each test.
@@ -23,16 +23,26 @@ Follow Microsoft's guide *Set up your Microsoft Defender XDR trial in a lab envi
 3. Assign the E5 license to the admin account. Enable MFA for the admin account.
 4. Open the Defender portal (`security.microsoft.com`) and complete the first-run setup for endpoints. Choose an EU data storage location.
 
-## Phase 2: VM onboarding (60–90 min)
+## Phase 2: VM build and onboarding (2–3 h)
 
-1. In VMware Fusion, switch the VM network from *Private to my Mac* to *Share with my Mac* (NAT). Defender for Endpoint needs internet access to the Defender cloud; the earlier host-only setup has none.
-2. Start the VM, note its new IPv4 address and the Mac's address on the NAT network.
-3. Run `scripts/windows/Get-LabDefenderState.ps1` once **before** onboarding and save the output privately as the baseline.
-4. Portal: **Settings → Endpoints → Onboarding**, select the Windows 10/11 group (not the generic "Windows" entry), deployment method **Local script (for up to 10 devices)**, download `GatewayWindowsDefenderATPOnboardingPackage.zip`. Copy it into the VM only.
-5. In the VM, extract it and run `WindowsDefenderATPLocalOnboardingScript.cmd` from an elevated Command Prompt. Press a key when asked.
-6. Check the device in **Assets → Devices**: onboarded, sensor health active. This typically takes several minutes.
-7. Run `Get-LabDefenderState.ps1` again and keep the output privately.
-8. **DT-01:** run Microsoft's documented detection test command from an elevated Command Prompt in the VM (exact command on the *Run a detection test* page). An alert should appear within about 10 minutes.
+VM build on the Windows host with VMware Workstation Pro:
+
+1. Create a new VM from the Windows 11 Enterprise Evaluation ISO (Microsoft Evaluation Center, 90 days): 8 GB RAM, 4 vCPUs, 80 GB disk. Workstation needs VM encryption for the virtual TPM; choose the option that encrypts only the files needed to support a TPM.
+2. Network adapter: NAT (VMnet8). Not bridged: the VM must not join the home network. NAT gives the sensor the internet access it needs for the Defender cloud.
+3. During setup create a local account only (Sign-in options → Domain join instead). No Microsoft account, no OneDrive or settings sync, no Entra join. Reason: AT-04 dumps LSASS memory, so no personal account material may be present on the VM.
+4. Install Windows updates and VMware Tools. In the VM settings disable shared folders, drag and drop and copy/paste.
+5. Snapshot 1: clean and updated.
+6. File transfer: a read-only shared folder that contains only the files needed (onboarding package, `scripts/windows/`), enabled only while copying and disabled again right after. It stays disabled from Phase 4 on.
+7. Note the VM's IPv4 address and the host's address on the adapter "VMware Network Adapter VMnet8" (`ipconfig` on the host). Both stay private.
+8. Baseline before onboarding, elevated Windows PowerShell in the VM:
+   `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Get-LabDefenderState.ps1 -OutFile .\state-before.json`
+   Keep the JSON private. The snapshot also records OS build, LSA protection and VBS / Credential Guard state, which matter for AT-04.
+9. Snapshot 2: before onboarding.
+10. Portal: **Settings → Endpoints → Onboarding**, select the Windows 10/11 group (not the generic "Windows" entry), deployment method **Local script (for up to 10 devices)**, download `GatewayWindowsDefenderATPOnboardingPackage.zip`. Copy it into the VM only.
+11. In the VM, extract it and run `WindowsDefenderATPLocalOnboardingScript.cmd` from an elevated Command Prompt. Press a key when asked.
+12. Check the device in **Assets → Devices**: onboarded, sensor health active. This typically takes several minutes.
+13. Run `Get-LabDefenderState.ps1` again with `-OutFile .\state-after.json` and keep the output privately.
+14. **DT-01:** run Microsoft's documented detection test command, copied unchanged from the *Run a detection test* page, from an elevated Command Prompt in the VM. Note UTC start time. An alert should appear within about 10 minutes.
 
 ## Phase 3: baseline queries (20 min)
 
@@ -41,22 +51,36 @@ Follow Microsoft's guide *Set up your Microsoft Defender XDR trial in a lab envi
 
 ## Phase 4: ASR audit mode and Atomic Red Team (2–3 h)
 
-1. In the VM, elevated PowerShell: run `scripts/windows/Set-LabAsrAuditMode.ps1`. It adds four ASR rules in audit mode and reads all configured rules back.
-2. Install the framework only: `Install-Module -Name invoke-atomicredteam,powershell-yaml -Scope CurrentUser`.
+1. In the VM, elevated PowerShell: run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Set-LabAsrAuditMode.ps1 -ExpectedComputerName <VM name>`. It adds four ASR rules in audit mode and reads all configured rules back.
+2. Install the framework and the test definitions without payloads (no Defender exclusions):
+   `IEX (IWR 'https://raw.githubusercontent.com/redcanaryco/invoke-atomicredteam/master/install-atomicredteam.ps1' -UseBasicParsing); Install-AtomicRedTeam -getAtomics -noPayloads`
+   Any Defender reaction during installation is recorded with its time window as a setup observation and is not attributed to a test.
 3. For each technique: `Invoke-AtomicTest <Technique> -ShowDetailsBrief`, choose one test, enter its number in the plan and commit.
 4. Per test: `Invoke-AtomicTest <Technique> -TestNumbers <n> -GetPrereqs`, then `-CheckPrereqs`, then run `Invoke-AtomicTest <Technique> -TestNumbers <n>`. Note the UTC start and end time.
 5. Wait at least 30 minutes. Run the matching KQL query and `07-alerts-and-evidence.kql`. Take redacted screenshots of alert, incident and process tree.
 6. Clean up: `Invoke-AtomicTest <Technique> -TestNumbers <n> -Cleanup`.
 7. Record the result in the plan. Deviations are explained, not removed.
 
-## Phase 5: SMB failed logons (BF-01, 45 min)
+## Phase 5: SMB failed logons (BF-01, 60 min)
 
-Same procedure as in soc-detection-lab, now on the NAT network.
+Same detection rule as in soc-detection-lab; the SMB client is now the Windows host on VMnet8.
 
-1. The VM firewall rule `SOC-Lab-SMB-Allow-Mac` still allows only the old host-only Mac address. Update its remote address to the Mac's NAT address and read it back:
-   `Get-NetFirewallRule -Name 'SOC-Lab-SMB-Allow-Mac' | Get-NetFirewallAddressFilter | Set-NetFirewallAddressFilter -RemoteAddress <Mac NAT IP>`
-2. From the Mac: five `smbutil view -f //lab-auth01@<VM IP>` runs with a wrong password, then one with the correct password. One invocation produced one 4625 in the earlier lab.
-3. Wait 30 minutes, run `02-failed-logons-then-success.kql` and compare with the expectation.
+1. In the VM, elevated PowerShell: create the local test user and allow SMB only from the host's VMnet8 address:
+   `$pw = Read-Host -AsSecureString 'Test password'`
+   `New-LocalUser -Name 'lab-auth01' -Password $pw -PasswordNeverExpires -Description 'BF-01 test user'`
+   `New-NetFirewallRule -Name 'Lab-SMB-Allow-Host' -DisplayName 'Lab SMB from host (BF-01)' -Direction Inbound -Protocol TCP -LocalPort 445 -RemoteAddress <host VMnet8 IP> -Action Allow -Profile Any`
+   `Get-NetFirewallRule -Name 'Lab-SMB-Allow-Host' | Get-NetFirewallAddressFilter`
+   The password exists only in the VM and is never committed. No other sharing is enabled.
+2. Record `net accounts` (lockout threshold, window, duration) and `auditpol /get /subcategory:"Logon"` privately.
+3. Pre-check from the host: `net use` must show no connection to the VM. Run one attempt with a wrong password:
+   `net use \\<VM IP>\IPC$ /user:<VM name>\lab-auth01 <wrong password>`
+   In the VM confirm that exactly one new event 4625 was written:
+   `(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddMinutes(-5)} -ErrorAction SilentlyContinue).Count`
+   If the count is not 1, stop and adjust the procedure before BF-01.
+4. Wait at least 10 minutes. This resets the lockout counter (Windows 11 default: 10 failures within 10 minutes) and keeps the pre-check outside the 300-second window.
+5. From the host: five attempts with a wrong password, then one with the correct password. After each attempt run `net use \\<VM IP>\IPC$ /delete` if a connection exists. Note UTC start and end time.
+6. Wait 30 minutes, run `02-failed-logons-then-success.kql` and compare with the expectation.
+7. Afterwards remove the firewall rule and disable the test user.
 
 ## Phase 6: write-up (1–2 h)
 

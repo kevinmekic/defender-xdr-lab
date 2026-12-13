@@ -9,7 +9,12 @@
 | Item | Value |
 | --- | --- |
 | Tenant | Microsoft 365 E5 trial, created for this lab only |
-| Device | Owned, disposable Windows 11 Pro VM (VMware Fusion), NAT network |
+| Device | Owned, disposable Windows 11 Enterprise Evaluation VM on VMware Workstation Pro (Windows host); local account only, not Entra-joined; exact build recorded at install |
+| Network | NAT (VMnet8); not bridged into the home network |
+| SMB client for BF-01 | The Windows host via its VMnet8 adapter |
+| Account lockout | Windows default, recorded with `net accounts` before BF-01 |
+| LSA protection, VBS / Credential Guard | Recorded by `Get-LabDefenderState.ps1` before AT-04 |
+| Atomic Red Team | Test definitions installed with `-noPayloads`; no Defender exclusions |
 | Onboarding | Local script, standard connectivity |
 | Defender AV | Active mode, real-time protection on, no exclusions |
 | ASR rules | Audit mode only (see `scripts/windows/Set-LabAsrAuditMode.ps1`) |
@@ -20,7 +25,7 @@
 | ID | Technique | Procedure | ART test no. | Expected telemetry | Expected alert or block |
 | --- | --- | --- | --- | --- | --- |
 | DT-01 | – | Official MDE detection test command | – | Process events for `powershell.exe` | Alert in the portal within about 10 minutes (Microsoft documentation) |
-| BF-01 | T1110 (pattern only) | Five SMB logons with a wrong password from the Mac, then one with the correct password | – | 5 × `LogonFailed`, 1 × `LogonSuccess`, `LogonType` Network | `02-failed-logons-then-success.kql` returns exactly one row with 5 failures. No Defender alert expected for this volume |
+| BF-01 | T1110 (pattern only) | Pre-check: one wrong-password attempt produces exactly one 4625 in the VM; then at least 10 min pause. Run: five SMB logons (`net use` to IPC$) with a wrong password from the Windows host, then one with the correct password | – | 5 × `LogonFailed`, 1 × `LogonSuccess`, `LogonType` Network, `RemoteIP` = host VMnet8 address | `02-failed-logons-then-success.kql` returns exactly one row with 5 failures. No Defender alert expected for this volume |
 | AT-01 | T1059.001 PowerShell | Encoded or obfuscated PowerShell command | tbd | `DeviceProcessEvents` with the command line | Unknown; record what happens |
 | AT-02 | T1053.005 Scheduled Task | Create a scheduled task | tbd | `DeviceEvents` `ScheduledTaskCreated` | Unknown; record what happens |
 | AT-03 | T1547.001 Run key | Write a value under `...\CurrentVersion\Run` | tbd | `DeviceRegistryEvents` `RegistryValueSet` | Unknown; record what happens |
