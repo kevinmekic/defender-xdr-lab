@@ -1,0 +1,8 @@
+// 10 - AT-05, T1087.001: local account discovery commands.
+// Added before AT-05 ran; the plan names DeviceProcessEvents but had no query file.
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName in~ ("net.exe", "net1.exe", "cmdkey.exe")
+| project Timestamp, DeviceName, AccountName, FileName, ProcessCommandLine,
+          InitiatingProcessFileName, InitiatingProcessCommandLine
+| order by Timestamp asc
