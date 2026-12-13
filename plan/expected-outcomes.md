@@ -9,7 +9,7 @@
 | Item | Value |
 | --- | --- |
 | Tenant | Microsoft 365 E5 trial, created for this lab only |
-| Device | Owned, disposable Windows 11 Enterprise Evaluation VM on VMware Workstation Pro (Windows host); local account only, not Entra-joined; exact build recorded at install |
+| Device | Owned, disposable Windows 11 Pro VM (version 26H2, OS build 26300.10253) on VMware Workstation Pro (Windows host); local account only, not Entra-joined |
 | Network | NAT (VMnet8); not bridged into the home network |
 | SMB client for BF-01 | The Windows host via its VMnet8 adapter |
 | Account lockout | Windows default, recorded with `net accounts` before BF-01 |
