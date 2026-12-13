@@ -5,6 +5,7 @@
 | 2026-12-12 | Plan, runbook, KQL queries and scripts drafted | done, not executed |
 | 2026-12-13 | Runbook, plan environment and limitations adapted to VMware Workstation Pro on a Windows host | done |
 | 2026-12-13 | Plan with expected outcomes committed (`971c698`) | done |
+| 2026-12-13 | Plan environment corrected to the installed edition before any test, expectations unchanged (`bdd2e90`) | done |
 | | Trial tenant and E5 license | pending |
 | | VM onboarding, DT-01 detection test | pending |
 | | Schema check, ASR audit mode | pending |

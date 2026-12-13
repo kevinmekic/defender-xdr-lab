@@ -27,9 +27,9 @@ Follow Microsoft's guide *Set up your Microsoft Defender XDR trial in a lab envi
 
 VM build on the Windows host with VMware Workstation Pro:
 
-1. Create a new VM from the Windows 11 Enterprise Evaluation ISO (Microsoft Evaluation Center, 90 days): 8 GB RAM, 4 vCPUs, 80 GB disk. Workstation needs VM encryption for the virtual TPM; choose the option that encrypts only the files needed to support a TPM.
+1. Create a new VM from a Windows 11 ISO (this run: Windows 11 Pro; the Enterprise Evaluation from the Microsoft Evaluation Center also works): 8 GB RAM, 4 vCPUs, 80 GB disk. Workstation needs VM encryption for the virtual TPM; choose the option that encrypts only the files needed to support a TPM.
 2. Network adapter: NAT (VMnet8). Not bridged: the VM must not join the home network. NAT gives the sensor the internet access it needs for the Defender cloud.
-3. During setup create a local account only (Sign-in options → Domain join instead). No Microsoft account, no OneDrive or settings sync, no Entra join. Reason: AT-04 dumps LSASS memory, so no personal account material may be present on the VM.
+3. During setup create a local account only (this run: network adapter disconnected during setup; on Enterprise editions Sign-in options → Domain join instead also works). No Microsoft account, no OneDrive or settings sync, no Entra join. Reason: AT-04 dumps LSASS memory, so no personal account material may be present on the VM.
 4. Install Windows updates and VMware Tools. In the VM settings disable shared folders, drag and drop and copy/paste.
 5. Snapshot 1: clean and updated.
 6. File transfer: a read-only shared folder that contains only the files needed (onboarding package, `scripts/windows/`), enabled only while copying and disabled again right after. It stays disabled from Phase 4 on.

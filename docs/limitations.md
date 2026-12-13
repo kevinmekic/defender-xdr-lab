@@ -7,7 +7,7 @@
 - **KQL port of the brute-force rule.** The Python rule breaks ties between failures and a success at the same microsecond by Windows RecordID. Defender's `ReportId` is a per-device counter with different semantics, so that tie-break is not ported. Deduplication is left to the service.
 - **Threshold and window** (5 failures, 300 seconds) are didactic lab settings, not recommendations.
 - **Network.** The VM runs on VMware NAT (VMnet8) because the sensor needs the Defender cloud. It has internet access during the lab but is not bridged into the home network.
-- **Evaluation edition.** Windows 11 Enterprise Evaluation. Default security features (for example LSA protection, VBS) may differ from other editions and installs; their state is recorded before AT-04.
+- **Windows edition.** Windows 11 Pro 26H2 (OS build 26300.10253) instead of the Enterprise Evaluation planned first. Default security features (for example LSA protection, VBS) depend on edition, build and virtual hardware; their state is recorded before AT-04.
 - **Host as SMB client.** BF-01 uses the Windows host as the SMB client over VMnet8. The source address is the host's virtual adapter, not a remote machine on another network.
 - **Test definitions without payloads.** Atomic Red Team is installed with `-noPayloads`; tests that need payloads download them only via `-GetPrereqs`, and Defender may block that. Such blocks are results.
 - **File transfer.** Files reach the VM through a read-only shared folder that is enabled only while copying and disabled before the Atomic Red Team tests.
