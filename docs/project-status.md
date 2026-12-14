@@ -10,5 +10,5 @@
 | 2026-12-13 | VM onboarded; DT-01: alert in run 2, run 1 invalid (see plan) | done |
 | 2026-12-13 | Device health (01) done; schema check (00): LogonSuccess confirmed, LogonFailed/Network pending; ASR audit mode set | done |
 | 2026-12-13 | AT-01 to AT-05 executed; telemetry for all five, alerts for AT-02 to AT-05, AT-04 blocked; all run from the hidden shell of DT-01 run 1 (see plan) | done |
-| | BF-01 SMB sequence and KQL port | pending |
-| | Results and write-up | pending |
+| 2026-12-14 | BF-01: KQL port returned one row (6 failures); run 2 blocked by containment (see plan) | done |
+| 2026-12-14 | Results and write-up | done |

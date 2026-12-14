@@ -4,7 +4,7 @@ Hands-on evaluation of **Microsoft Defender for Endpoint** and the **Defender XD
 
 The guiding question is the same as in the earlier lab: can every observed alert or non-alert be traced to concrete events, and was the outcome written down **before** the test ran?
 
-**Status (2026-12-12):** plan and expected outcomes drafted; tenant, onboarding and test execution pending. No results are claimed yet. See [project status](docs/project-status.md).
+**Status (2026-12-14):** executed on 2026-12-13/14. Expected outcomes were committed before each test (see [project status](docs/project-status.md)); results, deviations and confounds are in [`plan/expected-outcomes.md`](plan/expected-outcomes.md). Screenshots and raw exports stay private; the queries in `queries/kql/` reproduce them while the trial tenant exists.
 
 ## What the project covers
 
@@ -18,9 +18,22 @@ The guiding question is the same as in the earlier lab: can every observed alert
 
 | Test | Technique | Expected (fixed before run) | Observed |
 | --- | --- | --- | --- |
-| DT-01 | Official MDE detection test | see plan | pending |
-| BF-01 | Failed SMB logons, then success | see plan | pending |
-| AT-01 – AT-05 | Atomic Red Team techniques | see plan | pending |
+| DT-01 | Official MDE detection test | Alert within about 10 minutes | Run 2: test alert after about 3 minutes. Run 1 invalid (started from PowerShell, command split) |
+| BF-01 | Failed SMB logons, then success | One KQL row with 5 failures, no alert | One row with 6 failures (six were sent), no alert for the volume. Run 2 blocked: account contained by attack disruption |
+| AT-01 | T1059.001 encoded PowerShell | Telemetry, no alert | Telemetry. No alert at run time; part of later correlated alerts |
+| AT-02 | T1053.005 scheduled task | Telemetry, no alert | Telemetry. Low alert "Masqueraded task or service" |
+| AT-03 | T1547.001 Run key | Telemetry, no alert | Telemetry. Medium alert "Anomaly detected in ASEP registry" |
+| AT-04 | T1003.001 LSASS via comsvcs.dll | Block and/or alert | Blocked before the process started; Low antivirus alert and High "Compromised account conducting hands-on-keyboard attack"; account contained automatically |
+| AT-05 | T1087.001 local account discovery | Telemetry, no alert | Telemetry. Medium alert "Possible theft of passwords ..." with `cmdkey /list` as evidence |
+
+## Key findings
+
+- Defender raised far more alerts than predicted: three of the four "no alert" hypotheses failed, and all alerts of the evening were correlated into one high-severity incident.
+- Main confound: every Atomic Red Team test ran from a hidden PowerShell with execution policy bypass, left over from a failed first detection test run. Defender saw every test in that context, so the per-test results are not independent.
+- Automatic attack disruption contained the test account after the LSASS attempt and later contained a new account created by it.
+- ASR rules in audit mode logged a single event of the evening, raised by a Windows service, not by a test.
+- The KQL port of the brute-force rule found the SMB sequence with the correct failure count.
+- Lessons: run tests from a fresh shell, run the logon test before attack simulations, expect noise from Windows and Defender's own processes in hunting queries.
 
 ## Repository layout
 

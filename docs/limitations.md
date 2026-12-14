@@ -12,3 +12,5 @@
 - **Test definitions without payloads.** Atomic Red Team is installed with `-noPayloads`; tests that need payloads download them only via `-GetPrereqs`, and Defender may block that. Such blocks are results.
 - **File transfer.** Files reach the VM through a read-only shared folder that is enabled only while copying and disabled before the Atomic Red Team tests.
 - **Shared hidden parent shell.** All Atomic Red Team tests ran from the hidden PowerShell left over from the failed first detection test run. Defender saw every test in that context, so the alerts are not independent per test and the "no alert" hypotheses were not tested in isolation.
+- **Account containment.** Attack disruption contained both local accounts during the lab; later steps on the same VM ran under these conditions.
+- **Raw evidence private.** Screenshots and CSV exports contain IP addresses, SIDs and device IDs and stay outside the repository.
