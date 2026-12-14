@@ -12,3 +12,4 @@
 | 2026-12-13 | AT-01 to AT-05 executed; telemetry for all five, alerts for AT-02 to AT-05, AT-04 blocked; all run from the hidden shell of DT-01 run 1 (see plan) | done |
 | 2026-12-14 | BF-01: KQL port returned one row (6 failures); run 2 blocked by containment (see plan) | done |
 | 2026-12-14 | Results and write-up | done |
+| | Offboard the VM with the offboarding script before the trial ends (2027-01-13) | pending |
